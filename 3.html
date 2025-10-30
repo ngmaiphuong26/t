@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>💙 Chúc mừng Ngày Quốc tế Đàn Ông 19/11 💙</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #ffdde1, #ee9ca7);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Poppins', sans-serif;
+      text-align: center;
+      color: #000;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    h1 {
+      z-index: 2;
+      font-size: 2.3em;
+      color: #b3004a;
+      text-shadow: 0 0 10px rgba(255,255,255,0.6);
+    }
+
+    #message {
+      font-size: 1.2em;
+      margin-top: 10px;
+      z-index: 2;
+      color: #6b0032;
+      white-space: pre-line;
+    }
+
+    /* Ẩn hoàn toàn nhạc YouTube */
+    #youtube-player {
+      width: 0;
+      height: 0;
+      border: none;
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="hearts"></canvas>
+
+  <h1>💙 Chúc mừng Ngày Quốc tế Đàn Ông 19/11 💙</h1>
+  <div id="message"></div>
+
+  <!-- Nhạc nền YouTube -->
+  <iframe id="youtube-player"
+    src="https://www.youtube.com/embed/jdzj6tYAnjY?autoplay=1&loop=1&playlist=jdzj6tYAnjY&enablejsapi=1"
+    allow="autoplay">
+  </iframe>
+
+  <script>
+    // ====== CÀI ĐẶT DỄ CHỈNH ======
+    const MAX_HEARTS = 100;       // số lượng tim tối đa
+    const GROWTH_MIN = 0.005;     // tốc độ phóng to chậm nhất
+    const GROWTH_MAX = 0.015;     // tốc độ phóng to nhanh nhất
+    const LIFE_MIN = 100;         // thời gian tồn tại ngắn nhất (frame)
+    const LIFE_MAX = 200;         // thời gian tồn tại dài nhất
+    const SIZE_MIN = 10;          // kích thước nhỏ nhất
+    const SIZE_MAX = 30;          // kích thước lớn nhất
+    // ==============================
+
+    const canvas = document.getElementById("hearts");
+    const ctx = canvas.getContext("2d");
+    let hearts = [];
+    let w, h;
+
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    function random(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    class Heart {
+      constructor() {
+        this.x = random(0, w);
+        this.y = random(0, h);
+        this.size = random(SIZE_MIN, SIZE_MAX);
+        this.scale = 0;
+        this.growth = random(GROWTH_MIN, GROWTH_MAX);
+        this.opacity = 0;
+        this.life = 0;
+        this.maxLife = random(LIFE_MIN, LIFE_MAX);
+        const r = 255;
+        const g = random(80, 120);
+        const b = random(100, 150);
+        this.baseColor = { r, g, b };
+      }
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.scale(this.scale, this.scale);
+        ctx.beginPath();
+        const s = this.size;
+        const topCurve = s * 0.3;
+        ctx.moveTo(0, topCurve);
+        ctx.bezierCurveTo(0, 0, -s/2, 0, -s/2, topCurve);
+        ctx.bezierCurveTo(-s/2, s/2, 0, s, 0, s);
+        ctx.bezierCurveTo(0, s, s/2, s/2, s/2, topCurve);
+        ctx.bezierCurveTo(s/2, 0, 0, 0, 0, topCurve);
+
+        const { r, g, b } = this.baseColor;
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${this.opacity})`;
+        ctx.fill();
+        ctx.restore();
+      }
+      update() {
+        this.life++;
+        this.scale += this.growth;
+        if (this.life < this.maxLife / 2) {
+          this.opacity = this.life / (this.maxLife / 2);
+        } else {
+          this.opacity = (this.maxLife - this.life) / (this.maxLife / 2);
+        }
+        this.draw();
+      }
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, w, h);
+      if (hearts.length < MAX_HEARTS) hearts.push(new Heart());
+      hearts.forEach((heart, i) => {
+        heart.update();
+        if (heart.life > heart.maxLife) hearts.splice(i, 1);
+      });
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    // --- Hiện chữ dần ---
+    const message = "Chúc những người đàn ông tuyệt vời\nluôn mạnh mẽ, hạnh phúc và bản lĩnh! 💪";
+    const msgEl = document.getElementById("message");
+    let i = 0;
+    function showText() {
+      if (i < message.length) {
+        msgEl.textContent += message.charAt(i);
+        i++;
+        setTimeout(showText, 70);
+      }
+    }
+    showText();
+
+    // --- Giảm âm lượng YouTube ---
+    // Sử dụng API sau khi iframe tải xong
+    function setYouTubeVolume() {
+      const player = document.getElementById("youtube-player").contentWindow;
+      player.postMessage('{"event":"command","func":"setVolume","args":[40]}', '*');
+    }
+    window.addEventListener('load', () => {
+      setTimeout(setYouTubeVolume, 2000); // đợi video tải xong rồi giảm âm
+    });
+  </script>
+</body>
+</html>
